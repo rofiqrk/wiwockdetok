@@ -1,0 +1,793 @@
+<!DOCTYPE html>
+<html lang="id" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
+  <meta name="theme-color" content="#111827" />
+  <title>LinguaPrep — TOEFL &amp; Grammar PWA</title>
+  <link rel="manifest" href="manifest.json" />
+  <style>
+    :root {
+      --bg: #f4f5f7;
+      --surface: #ffffff;
+      --surface-alt: #f9fafb;
+      --header-bg: #111827;
+      --header-fg: #ffffff;
+      --text: #111827;
+      --muted: #6b7280;
+      --border: #e5e7eb;
+      --accent: #111827;
+      --accent-fg: #ffffff;
+      --ok: #15803d;
+      --ok-bg: #f0fdf4;
+      --err: #b91c1c;
+      --err-bg: #fef2f2;
+      --radius: 12px;
+    }
+    [data-theme="dark"] {
+      --bg: #0b0d12;
+      --surface: #141821;
+      --surface-alt: #1b202c;
+      --header-bg: #0f1219;
+      --header-fg: #f9fafb;
+      --text: #f3f4f6;
+      --muted: #9ca3af;
+      --border: #262c3a;
+      --accent: #f3f4f6;
+      --accent-fg: #111827;
+      --ok: #4ade80;
+      --ok-bg: rgba(74, 222, 128, 0.1);
+      --err: #f87171;
+      --err-bg: rgba(248, 113, 113, 0.1);
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      padding-bottom: 76px;
+    }
+    header {
+      background: var(--header-bg);
+      color: var(--header-fg);
+      padding: 0.9rem 1.25rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 0.55rem;
+      font-weight: 700;
+      font-size: 1.1rem;
+      letter-spacing: -0.01em;
+    }
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 0.65rem;
+    }
+    .icon-btn {
+      background: rgba(255,255,255,0.08);
+      border: 1px solid rgba(255,255,255,0.16);
+      color: var(--header-fg);
+      border-radius: 999px;
+      padding: 0.35rem 0.65rem;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      font-size: 0.78rem;
+      cursor: pointer;
+    }
+    .pill-nav {
+      display: flex;
+      gap: 0.45rem;
+      padding: 0.75rem 1rem;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+    .pill-nav::-webkit-scrollbar { display: none; }
+    .pill-btn {
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--muted);
+      padding: 0.4rem 0.85rem;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+    .pill-btn.active {
+      background: var(--accent);
+      color: var(--accent-fg);
+    }
+    main {
+      max-width: 680px;
+      margin: 1rem auto;
+      padding: 0 1rem;
+    }
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 0.65rem;
+      margin-bottom: 1rem;
+    }
+    .stat-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 0.75rem 0.85rem;
+    }
+    .stat-label {
+      font-size: 0.68rem;
+      font-weight: 600;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+    .stat-value {
+      font-size: 1.25rem;
+      font-weight: 700;
+      margin-top: 0.15rem;
+    }
+    .stat-value span {
+      font-size: 0.82rem;
+      font-weight: 500;
+      color: var(--muted);
+    }
+    .stat-ok { color: var(--ok); }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.15rem;
+      margin-bottom: 1rem;
+    }
+    .card-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.78rem;
+      color: var(--muted);
+      padding-bottom: 0.75rem;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 0.85rem;
+    }
+    .topic-badge {
+      display: inline-block;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      color: var(--text);
+      font-size: 0.75rem;
+      font-weight: 600;
+      padding: 0.25rem 0.65rem;
+      border-radius: 6px;
+      margin-bottom: 0.75rem;
+    }
+    .question-text {
+      font-size: 1.02rem;
+      font-weight: 600;
+      margin-bottom: 1rem;
+      line-height: 1.55;
+    }
+    .option-btn {
+      width: 100%;
+      text-align: left;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 0.75rem 0.9rem;
+      border-radius: 10px;
+      margin-bottom: 0.55rem;
+      font-size: 0.92rem;
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      cursor: pointer;
+      transition: border-color 0.15s, background 0.15s;
+    }
+    .option-btn:hover { background: var(--surface-alt); }
+    .option-btn.correct {
+      border-color: var(--ok);
+      background: var(--ok-bg);
+      color: var(--ok);
+      font-weight: 600;
+    }
+    .option-btn.wrong {
+      border-color: var(--err);
+      background: var(--err-bg);
+      color: var(--err);
+    }
+    .tip-box {
+      margin-top: 0.9rem;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 0.85rem 1rem;
+      font-size: 0.86rem;
+    }
+    .tip-title {
+      font-weight: 700;
+      margin-bottom: 0.3rem;
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+    }
+    .tip-body { color: var(--muted); }
+    .action-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.65rem;
+      margin-top: 1rem;
+    }
+    .btn {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      padding: 0.65rem 0.9rem;
+      border-radius: 10px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.4rem;
+    }
+    .btn-primary {
+      background: var(--accent);
+      color: var(--accent-fg);
+      border-color: var(--accent);
+    }
+    .flashcard {
+      min-height: 190px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+      cursor: pointer;
+      user-select: none;
+    }
+    .fc-word { font-size: 1.55rem; font-weight: 700; }
+    .fc-pos { font-size: 0.78rem; color: var(--muted); margin-top: 0.25rem; }
+    .fc-meaning {
+      margin-top: 0.85rem;
+      padding-top: 0.85rem;
+      border-top: 1px solid var(--border);
+      color: var(--muted);
+      font-size: 0.92rem;
+      max-width: 90%;
+    }
+    input[type="text"], select {
+      width: 100%;
+      padding: 0.6rem 0.8rem;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: var(--surface-alt);
+      color: var(--text);
+      font-size: 0.9rem;
+      margin-bottom: 0.55rem;
+    }
+    .progress-track {
+      width: 100%;
+      height: 10px;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      overflow: hidden;
+      margin: 0.5rem 0;
+    }
+    .progress-fill {
+      height: 100%;
+      background: var(--ok);
+      transition: width 0.25s ease;
+    }
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      padding: 0.45rem 0;
+      z-index: 20;
+    }
+    .bnav-btn {
+      background: none;
+      border: none;
+      color: var(--muted);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.2rem;
+      font-size: 0.72rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .bnav-btn.active { color: var(--text); }
+    .hidden { display: none !important; }
+    svg { width: 16px; height: 16px; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+    .bnav-btn svg { width: 19px; height: 19px; }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="brand">
+      <svg viewBox="0 0 24 24"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg>
+      <span>LinguaPrep</span>
+    </div>
+    <div class="header-actions">
+      <button class="icon-btn" id="timerToggleBtn" title="Toggle Practice Timer">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+        <span id="timerDisplay">Off</span>
+      </button>
+      <button class="icon-btn" id="themeBtn" title="Toggle Theme">
+        <svg viewBox="0 0 24 24"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <div class="pill-nav">
+    <button class="pill-btn active" data-tab="quiz">TOEFL Quiz</button>
+    <button class="pill-btn" data-tab="vocab">Vocabulary Deck</button>
+    <button class="pill-btn" data-tab="notes">Grammar Notes</button>
+    <button class="pill-btn" data-tab="stats">Stats &amp; Target</button>
+  </div>
+
+  <main>
+    <div class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-label">Questions</div>
+        <div class="stat-value" id="kpiQuestions">0 <span>/ 25</span></div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Accuracy</div>
+        <div class="stat-value stat-ok" id="kpiAccuracy">0%</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Vocab Mastered</div>
+        <div class="stat-value" id="kpiVocab">0 <span>/ 15</span></div>
+      </div>
+    </div>
+
+    <!-- TAB 1: PRACTICE / TOEFL QUIZ -->
+    <section id="tab-quiz">
+      <div class="card">
+        <div class="card-meta">
+          <span>TOEFL Structure &amp; Written Expression</span>
+          <strong id="qCounter">Practice 1 of 25</strong>
+        </div>
+
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.65rem;gap:0.5rem;">
+          <span class="topic-badge" id="qTopic" style="margin:0;">Subject-Verb Agreement</span>
+          <select id="topicFilter" style="width:auto;margin:0;padding:0.25rem 0.5rem;font-size:0.78rem;">
+            <option value="ALL">All Topics (25)</option>
+            <option value="Subject-Verb Agreement">Subject-Verb Agreement</option>
+            <option value="Parallel Structure">Parallel Structure</option>
+            <option value="Clauses & Reduction">Clauses &amp; Reduction</option>
+            <option value="Conditionals & Inversion">Conditionals &amp; Inversion</option>
+            <option value="Word Form & Prepositions">Word Form &amp; Prepositions</option>
+          </select>
+        </div>
+
+        <div class="question-text" id="qText"></div>
+        <div id="qOptions"></div>
+
+        <div class="tip-box hidden" id="qTipBox">
+          <div class="tip-title">
+            <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+            <span>Explanation &amp; Grammar Tip</span>
+          </div>
+          <div class="tip-body" id="qExp"></div>
+        </div>
+
+        <div class="action-row">
+          <button class="btn" id="resetBtn">
+            <svg viewBox="0 0 24 24"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/></svg>
+            <span>Reset Score</span>
+          </button>
+          <button class="btn btn-primary" id="nextBtn">
+            <span>Next Question</span>
+            <svg viewBox="0 0 24 24"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: VOCABULARY DECK -->
+    <section id="tab-vocab" class="hidden">
+      <div class="card flashcard" id="flashcardBox">
+        <div class="fc-word" id="fcWord"></div>
+        <div class="fc-pos" id="fcPos"></div>
+        <div class="fc-meaning hidden" id="fcMeaning"></div>
+        <div style="font-size:0.74rem;color:var(--muted);margin-top:0.9rem;">Tap card to reveal meaning &amp; example</div>
+      </div>
+
+      <div style="display:grid;grid-template-columns:1fr 1.4fr 1fr;gap:0.5rem;margin-bottom:1rem;">
+        <button class="btn" id="prevWordBtn">Prev</button>
+        <button class="btn btn-primary" id="masterWordBtn">Mark Mastered</button>
+        <button class="btn" id="nextWordBtn">Next</button>
+      </div>
+
+      <div class="card">
+        <div style="font-weight:700;margin-bottom:0.6rem;font-size:0.95rem;">Add Academic Vocabulary</div>
+        <input type="text" id="newWordInput" placeholder="Word (e.g., Audit trail, Accrual)" />
+        <input type="text" id="newPosInput" placeholder="Part of speech (e.g., Noun / Verb / Adj)" />
+        <input type="text" id="newMeaningInput" placeholder="Indonesian meaning & sample sentence" />
+        <button class="btn btn-primary" style="width:100%;" id="addWordBtn">Save to Deck</button>
+      </div>
+    </section>
+
+    <!-- TAB 3: GRAMMAR NOTES -->
+    <section id="tab-notes" class="hidden">
+      <div class="card">
+        <div style="font-weight:700;margin-bottom:0.6rem;font-size:0.95rem;">Grammar Rule &amp; Mistake Notebook</div>
+        <input type="text" id="noteTitleInput" placeholder="Rule / Topic (e.g., Inversion after Negative Expressions)" />
+        <input type="text" id="noteBodyInput" placeholder="Formula, rule, or mistake to avoid..." />
+        <button class="btn btn-primary" style="width:100%;" id="addNoteBtn">Save Note</button>
+      </div>
+      <div id="notesList"></div>
+    </section>
+
+    <!-- TAB 4: STATS & TARGET -->
+    <section id="tab-stats" class="hidden">
+      <div class="card">
+        <div style="font-weight:700;font-size:1rem;margin-bottom:0.25rem;">TOEFL 500 Target Readiness</div>
+        <div style="font-size:0.84rem;color:var(--muted);margin-bottom:0.75rem;">Estimated Structure readiness based on your accuracy &amp; completed drills.</div>
+        <div style="display:flex;justify-content:space-between;font-size:0.85rem;font-weight:600;">
+          <span>Estimated Structure Score</span>
+          <span id="estScoreText">380 / 500+ Target</span>
+        </div>
+        <div class="progress-track">
+          <div class="progress-fill" id="estScoreBar" style="width: 30%;"></div>
+        </div>
+        <div style="font-size:0.8rem;color:var(--muted);margin-top:0.5rem;" id="dailyStudyNote">
+          Daily Goal: Complete 15 Structure questions + 5 academic words per day.
+        </div>
+      </div>
+
+      <div class="card">
+        <div style="font-weight:700;font-size:0.95rem;margin-bottom:0.6rem;">Backup &amp; Restore Progress</div>
+        <div class="action-row" style="margin-top:0;">
+          <button class="btn" id="exportJsonBtn">Export JSON</button>
+          <button class="btn" id="importJsonBtn">Import JSON</button>
+        </div>
+        <input type="file" id="importFileInput" accept=".json" class="hidden" />
+      </div>
+    </section>
+  </main>
+
+  <!-- Bottom Navigation -->
+  <nav class="bottom-nav">
+    <button class="bnav-btn active" data-tab="quiz">
+      <svg viewBox="0 0 24 24"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+      <span>Practice</span>
+    </button>
+    <button class="bnav-btn" data-tab="vocab">
+      <svg viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="2"/><line x1="6" y1="9" x2="18" y2="9"/><line x1="6" y1="13" x2="14" y2="13"/></svg>
+      <span>Flashcards</span>
+    </button>
+    <button class="bnav-btn" data-tab="notes">
+      <svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+      <span>Notebook</span>
+    </button>
+    <button class="bnav-btn" data-tab="stats">
+      <svg viewBox="0 0 24 24"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+      <span>Target</span>
+    </button>
+  </nav>
+
+  <script>
+    const QUESTION_BANK = [
+      { topic: "Subject-Verb Agreement", q: "The collection of rare accounting manuscripts _____ donated to the university library last month.", options: ["were", "was", "have been", "are"], answer: 1, exp: "The true subject is the singular noun 'collection', not the plural 'manuscripts'. The past time phrase 'last month' requires singular past tense 'was'." },
+      { topic: "Subject-Verb Agreement", q: "Neither the external auditors nor the chief financial officer _____ aware of the unrecorded liability.", options: ["were", "are", "was", "have been"], answer: 2, exp: "With 'neither...nor', the verb agrees with the subject closer to it ('chief financial officer' is singular -> 'was')." },
+      { topic: "Subject-Verb Agreement", q: "Every one of the quarterly financial statements _____ verified before publication.", options: ["are", "were", "is", "have"], answer: 2, exp: "'Every one' is grammatically singular and requires a singular verb ('is')." },
+      { topic: "Subject-Verb Agreement", q: "A number of new tax regulations _____ introduced to support small enterprises this year.", options: ["has been", "was", "have been", "is"], answer: 2, exp: "'A number of + plural noun' takes a plural verb ('have been'), whereas 'The number of' takes a singular verb." },
+      { topic: "Subject-Verb Agreement", q: "The number of students enrolling in forensic accounting courses _____ steadily over the past five years.", options: ["have increased", "has increased", "are increasing", "were increasing"], answer: 1, exp: "'The number of...' is a singular subject and requires the singular present perfect 'has increased'." },
+
+      { topic: "Parallel Structure", q: "Auditors are responsible for verifying financial records, evaluating internal controls, and _____ compliance with standards.", options: ["ensure", "to ensure", "ensuring", "ensured"], answer: 2, exp: "Parallel items in a series must share the same grammatical form: gerunds 'verifying', 'evaluating', and 'ensuring'." },
+      { topic: "Parallel Structure", q: "The new accounting software is not only faster than the legacy system _____ more accurate.", options: ["and", "but also", "or", "as well"], answer: 1, exp: "Correlative conjunction pairing requires 'not only ... but also ...'." },
+      { topic: "Parallel Structure", q: "Effective management requires clear communication, strategic planning, and _____ decision-making.", options: ["timely", "in time", "timeliness", "with time"], answer: 0, exp: "Adjective + noun parallelism: 'clear communication', 'strategic planning', and 'timely decision-making'." },
+      { topic: "Parallel Structure", q: "Investors prefer companies that disclose risks transparently rather than _____ them in footnotes.", options: ["hide", "hiding", "to hide", "hidden"], answer: 0, exp: "Matches the base verb 'disclose' after 'rather than': 'disclose ... rather than hide'." },
+      { topic: "Parallel Structure", q: "Both the board of directors _____ the independent committee approved the merger.", options: ["or", "nor", "and", "also"], answer: 2, exp: "Correlative conjunction 'both' must always be paired with 'and'." },
+
+      { topic: "Clauses & Reduction", q: "The financial report _____ by the committee yesterday revealed several discrepancies.", options: ["was reviewed", "reviewing", "reviewed", "which reviewed"], answer: 2, exp: "Reduced passive adjective clause: '(which was) reviewed by the committee yesterday'." },
+      { topic: "Clauses & Reduction", q: "_____ the preliminary audit, the team identified three duplicate vendor invoices.", options: ["Conducted", "While conducting", "While conducted", "Conduct"], answer: 1, exp: "Active reduced adverb clause: 'While (the team was) conducting the preliminary audit...'." },
+      { topic: "Clauses & Reduction", q: "Analysts still do not know _____ caused the sudden drop in quarterly operating cash flow.", options: ["that", "what", "which", "whom"], answer: 1, exp: "Noun clause object needing a subject pronoun meaning 'the thing that': 'what caused...'." },
+      { topic: "Clauses & Reduction", q: "The regional bank, _____ headquarters are located in Jakarta, expanded its digital payment network.", options: ["which", "who", "whose", "whom"], answer: 2, exp: "Possessive relative pronoun 'whose' is needed before the noun 'headquarters'." },
+      { topic: "Clauses & Reduction", q: "_____ in 2016, the QRIS standard unified digital payment codes across Indonesia.", options: ["Launching", "Launched", "It launched", "To launch"], answer: 1, exp: "Past participle 'Launched' introduces a passive participial phrase modifying 'the QRIS standard'." },
+
+      { topic: "Conditionals & Inversion", q: "Had the company implemented stricter cash controls, the discrepancy _____ earlier.", options: ["would detect", "would have been detected", "will be detected", "had detected"], answer: 1, exp: "Inverted Type 3 Conditional ('Had + S + V3') requires 'would have + V3' in the main clause." },
+      { topic: "Conditionals & Inversion", q: "Rarely _____ such a significant variance between budgeted and actual production costs.", options: ["we observe", "do we observe", "we are observing", "observed we"], answer: 1, exp: "Negative adverb 'Rarely' at the beginning of a sentence triggers subject-auxiliary inversion ('do we observe')." },
+      { topic: "Conditionals & Inversion", q: "Not until the final ledger was reconciled _____ the source of the missing funds.", options: ["the accountant found", "did the accountant find", "found the accountant", "was found the accountant"], answer: 1, exp: "'Not until...' at the start of a clause requires inversion in the main clause ('did the accountant find')." },
+      { topic: "Conditionals & Inversion", q: "Should the supplier _____ to deliver on time, the contingency clause will take effect.", options: ["fails", "failed", "fail", "failing"], answer: 2, exp: "Inverted Type 1 Conditional ('Should + S + base verb') uses the bare infinitive 'fail'." },
+      { topic: "Conditionals & Inversion", q: "Only by enforcing segregation of duties _____ reduce internal fraud risks.", options: ["a firm can", "can a firm", "a firm will", "does a firm can"], answer: 1, exp: "'Only + prepositional/gerund phrase' at the front requires auxiliary-subject inversion ('can a firm')." },
+
+      { topic: "Word Form & Prepositions", q: "The external auditor expressed _____ about the valuation of biological assets.", options: ["concern", "concerned", "concerning", "concernsly"], answer: 0, exp: "A noun object ('concern') is required after the transitive verb 'expressed'." },
+      { topic: "Word Form & Prepositions", q: "All expense claims must be supported _____ original receipts before reimbursement.", options: ["with", "by", "from", "at"], answer: 1, exp: "Passive agent preposition: 'supported by original receipts'." },
+      { topic: "Word Form & Prepositions", q: "The new accounting standard differs _____ the previous version in how lease liabilities are measured.", options: ["than", "with", "from", "to"], answer: 2, exp: "Standard academic collocation in TOEFL: 'differ from'." },
+      { topic: "Word Form & Prepositions", q: "Economic growth in the province has remained _____ despite global supply chain disruptions.", options: ["resilience", "resilient", "resiliently", "resile"], answer: 1, exp: "Linking verb 'remained' requires a predicate adjective ('resilient')." },
+      { topic: "Word Form & Prepositions", q: "_____ its compact size, the portable scanner processes receipts at high resolution.", options: ["Although", "Despite", "However", "Whereas"], answer: 1, exp: "'Despite' is a preposition followed by a noun phrase ('its compact size'); 'Although' requires a full clause." }
+    ];
+
+    const DEFAULT_WORDS = [
+      { word: "Discrepancy", pos: "Noun", meaning: "Ketidaksesuaian / selisih — There was a minor discrepancy between the two ledgers.", mastered: false },
+      { word: "Substantiate", pos: "Verb", meaning: "Membuktikan dengan bukti kuat — You must substantiate every claim in your thesis.", mastered: false },
+      { word: "Mitigate", pos: "Verb", meaning: "Mengurangi risiko/dampak — Internal controls help mitigate cash fraud.", mastered: false },
+      { word: "Subsequent", pos: "Adjective", meaning: "Berikutnya / setelahnya — Subsequent events confirmed the initial forecast.", mastered: false },
+      { word: "Scrutinize", pos: "Verb", meaning: "Memeriksa dengan sangat teliti — Auditors scrutinize expense receipts.", mastered: false },
+      { word: "Comprehensive", pos: "Adjective", meaning: "Menyeluruh / lengkap — She submitted a comprehensive financial analysis.", mastered: false },
+      { word: "Feasible", pos: "Adjective", meaning: "Layak dilakukan — The proposed system is economically feasible.", mastered: false },
+      { word: "Allocate", pos: "Verb", meaning: "Mengalokasikan — Management allocated funds for research and development.", mastered: false },
+      { word: "Preceding", pos: "Adjective", meaning: "Sebelumnya — Revenue grew 12% compared to the preceding quarter.", mastered: false },
+      { word: "Incentive", pos: "Noun", meaning: "Dorongan / insentif — Tax incentives encourage local business investment.", mastered: false },
+      { word: "Deteriorate", pos: "Verb", meaning: "Memburuk / menurun — Liquidity ratios began to deteriorate in Q3.", mastered: false },
+      { word: "Contingency", pos: "Noun", meaning: "Keadaan darurat / cadangan — Always prepare a contingency budget.", mastered: false },
+      { word: "Consolidate", pos: "Verb", meaning: "Menggabungkan — The parent company consolidated all subsidiary reports.", mastered: false },
+      { word: "Ambiguous", pos: "Adjective", meaning: "Bermakna ganda / tidak jelas — Avoid ambiguous wording in audit opinions.", mastered: false },
+      { word: "Fluctuate", pos: "Verb", meaning: "Naik-turun / berfluktuasi — Commodity prices fluctuate throughout the year.", mastered: false }
+    ];
+
+    const DEFAULT_NOTES = [
+      { title: "Subject-Verb Agreement Trap", body: "Ignore prepositional phrases (of, in, with, among) between the subject and verb. Match the verb to the head noun." },
+      { title: "Negative Inversion Rule", body: "When Rarely, Seldom, Never, Not until, or Only + phrase starts a sentence, invert subject and auxiliary verb (e.g., 'Rarely do we see...')." },
+      { title: "Despite vs. Although", body: "Use 'Despite / In spite of' + Noun Phrase. Use 'Although / Even though' + Subject + Verb." }
+    ];
+
+    let state = JSON.parse(localStorage.getItem("linguaprep_v2") || "null") || {
+      theme: "light",
+      qIndex: 0,
+      answered: 0,
+      correct: 0,
+      wordIndex: 0,
+      words: DEFAULT_WORDS,
+      notes: DEFAULT_NOTES
+    };
+
+    function saveState() {
+      localStorage.setItem("linguaprep_v2", JSON.stringify(state));
+      updateDashboard();
+    }
+
+    document.documentElement.setAttribute("data-theme", state.theme);
+    document.getElementById("themeBtn").onclick = () => {
+      state.theme = state.theme === "light" ? "dark" : "light";
+      document.documentElement.setAttribute("data-theme", state.theme);
+      saveState();
+    };
+
+    let timerActive = false;
+    let secondsElapsed = 0;
+    let timerInterval = null;
+    document.getElementById("timerToggleBtn").onclick = () => {
+      timerActive = !timerActive;
+      if (timerActive) {
+        secondsElapsed = 0;
+        document.getElementById("timerDisplay").textContent = "00:00";
+        timerInterval = setInterval(() => {
+          secondsElapsed++;
+          const m = String(Math.floor(secondsElapsed / 60)).padStart(2, "0");
+          const s = String(secondsElapsed % 60).padStart(2, "0");
+          document.getElementById("timerDisplay").textContent = `${m}:${s}`;
+        }, 1000);
+      } else {
+        clearInterval(timerInterval);
+        document.getElementById("timerDisplay").textContent = "Off";
+      }
+    };
+
+    function switchTab(tabName) {
+      document.querySelectorAll(".pill-btn").forEach(b => b.classList.toggle("active", b.dataset.tab === tabName));
+      document.querySelectorAll(".bnav-btn").forEach(b => b.classList.toggle("active", b.dataset.tab === tabName));
+      ["quiz", "vocab", "notes", "stats"].forEach(t => {
+        document.getElementById("tab-" + t).classList.toggle("hidden", t !== tabName);
+      });
+    }
+    document.querySelectorAll(".pill-btn, .bnav-btn").forEach(btn => {
+      btn.onclick = () => switchTab(btn.dataset.tab);
+    });
+
+    function updateDashboard() {
+      const totalQ = QUESTION_BANK.length;
+      document.getElementById("kpiQuestions").innerHTML = `${state.answered} <span>/ ${totalQ}</span>`;
+      const acc = state.answered ? Math.round((state.correct / state.answered) * 100) : 0;
+      document.getElementById("kpiAccuracy").textContent = acc + "%";
+      const mastered = state.words.filter(w => w.mastered).length;
+      document.getElementById("kpiVocab").innerHTML = `${mastered} <span>/ ${state.words.length}</span>`;
+
+      const est = Math.min(560, Math.round(380 + (acc * 1.4) + Math.min(40, state.answered * 1.5)));
+      document.getElementById("estScoreText").textContent = `${est} / 500 Target`;
+      const pct = Math.min(100, Math.max(15, Math.round(((est - 350) / 200) * 100)));
+      document.getElementById("estScoreBar").style.width = pct + "%";
+    }
+
+    let filteredQuestions = [...QUESTION_BANK];
+    let currentFilteredIdx = 0;
+    let locked = false;
+
+    document.getElementById("topicFilter").onchange = (e) => {
+      const val = e.target.value;
+      filteredQuestions = val === "ALL" ? [...QUESTION_BANK] : QUESTION_BANK.filter(q => q.topic === val);
+      currentFilteredIdx = 0;
+      renderQuestion();
+    };
+
+    function renderQuestion() {
+      locked = false;
+      const item = filteredQuestions[currentFilteredIdx % filteredQuestions.length];
+      const pos = (currentFilteredIdx % filteredQuestions.length) + 1;
+      document.getElementById("qCounter").textContent = `Practice ${pos} of ${filteredQuestions.length}`;
+      document.getElementById("qTopic").textContent = item.topic;
+      document.getElementById("qText").textContent = item.q;
+
+      const tipBox = document.getElementById("qTipBox");
+      tipBox.classList.add("hidden");
+      document.getElementById("qExp").textContent = item.exp;
+
+      const optContainer = document.getElementById("qOptions");
+      optContainer.innerHTML = "";
+      item.options.forEach((opt, idx) => {
+        const btn = document.createElement("button");
+        btn.className = "option-btn";
+        const letter = String.fromCharCode(65 + idx);
+        btn.innerHTML = `<span><strong>${letter}.</strong> ${opt}</span>`;
+        btn.onclick = () => {
+          if (locked) return;
+          locked = true;
+          state.answered++;
+          if (idx === item.answer) {
+            state.correct++;
+            btn.classList.add("correct");
+            btn.innerHTML = `<span>✓ <strong>${letter}.</strong> ${opt}</span>`;
+          } else {
+            btn.classList.add("wrong");
+            const rightBtn = optContainer.children[item.answer];
+            rightBtn.classList.add("correct");
+            rightBtn.innerHTML = `<span>✓ <strong>${String.fromCharCode(65 + item.answer)}.</strong> ${item.options[item.answer]}</span>`;
+          }
+          tipBox.classList.remove("hidden");
+          saveState();
+        };
+        optContainer.appendChild(btn);
+      });
+    }
+
+    document.getElementById("nextBtn").onclick = () => {
+      currentFilteredIdx = (currentFilteredIdx + 1) % filteredQuestions.length;
+      renderQuestion();
+    };
+
+    document.getElementById("resetBtn").onclick = () => {
+      state.answered = 0;
+      state.correct = 0;
+      currentFilteredIdx = 0;
+      saveState();
+      renderQuestion();
+    };
+
+    function renderVocab() {
+      const w = state.words[state.wordIndex % state.words.length];
+      document.getElementById("fcWord").textContent = w.word + (w.mastered ? " ✓" : "");
+      document.getElementById("fcPos").textContent = w.pos || "Academic";
+      const m = document.getElementById("fcMeaning");
+      m.textContent = w.meaning;
+      m.classList.add("hidden");
+      document.getElementById("masterWordBtn").textContent = w.mastered ? "Mastered ✓" : "Mark Mastered";
+    }
+
+    document.getElementById("flashcardBox").onclick = () => {
+      document.getElementById("fcMeaning").classList.toggle("hidden");
+    };
+    document.getElementById("nextWordBtn").onclick = () => {
+      state.wordIndex = (state.wordIndex + 1) % state.words.length;
+      renderVocab();
+    };
+    document.getElementById("prevWordBtn").onclick = () => {
+      state.wordIndex = (state.wordIndex - 1 + state.words.length) % state.words.length;
+      renderVocab();
+    };
+    document.getElementById("masterWordBtn").onclick = () => {
+      const w = state.words[state.wordIndex % state.words.length];
+      w.mastered = !w.mastered;
+      saveState();
+      renderVocab();
+    };
+    document.getElementById("addWordBtn").onclick = () => {
+      const word = document.getElementById("newWordInput").value.trim();
+      const pos = document.getElementById("newPosInput").value.trim() || "Academic";
+      const meaning = document.getElementById("newMeaningInput").value.trim();
+      if (!word || !meaning) return;
+      state.words.push({ word, pos, meaning, mastered: false });
+      state.wordIndex = state.words.length - 1;
+      document.getElementById("newWordInput").value = "";
+      document.getElementById("newPosInput").value = "";
+      document.getElementById("newMeaningInput").value = "";
+      saveState();
+      renderVocab();
+    };
+
+    function renderNotes() {
+      const container = document.getElementById("notesList");
+      container.innerHTML = "";
+      state.notes.forEach((n, idx) => {
+        const card = document.createElement("div");
+        card.className = "card";
+        card.innerHTML = `
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.4rem;">
+            <strong style="font-size:0.95rem;">${n.title}</strong>
+            <button class="btn" style="padding:0.25rem 0.55rem;font-size:0.75rem;" onclick="removeNote(${idx})">Delete</button>
+          </div>
+          <div style="font-size:0.86rem;color:var(--muted);">${n.body}</div>
+        `;
+        container.appendChild(card);
+      });
+    }
+    window.removeNote = (idx) => {
+      state.notes.splice(idx, 1);
+      saveState();
+      renderNotes();
+    };
+    document.getElementById("addNoteBtn").onclick = () => {
+      const title = document.getElementById("noteTitleInput").value.trim();
+      const body = document.getElementById("noteBodyInput").value.trim();
+      if (!title || !body) return;
+      state.notes.unshift({ title, body });
+      document.getElementById("noteTitleInput").value = "";
+      document.getElementById("noteBodyInput").value = "";
+      saveState();
+      renderNotes();
+    };
+
+    document.getElementById("exportJsonBtn").onclick = () => {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "linguaprep-backup.json";
+      a.click();
+    };
+    document.getElementById("importJsonBtn").onclick = () => {
+      document.getElementById("importFileInput").click();
+    };
+    document.getElementById("importFileInput").onchange = (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        try {
+          const imported = JSON.parse(ev.target.result);
+          if (imported && typeof imported === "object") {
+            state = { ...state, ...imported };
+            saveState();
+            renderQuestion();
+            renderVocab();
+            renderNotes();
+          }
+        } catch (err) {}
+      };
+      reader.readAsText(file);
+    };
+
+    if ("serviceWorker" in navigator) {
+      navigator.serviceWorker.register("./sw.js").catch(() => {});
+    }
+
+    updateDashboard();
+    renderQuestion();
+    renderVocab();
+    renderNotes();
+  </script>
+</body>
+</html>
